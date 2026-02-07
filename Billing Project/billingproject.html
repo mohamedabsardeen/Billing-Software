@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEEN FarmFresh Billing</title>
+
+  <style>
+    :root {
+      --violet: #564ea3;
+      --violet-2: #6a63c4;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.8);
+      --border: rgba(255, 255, 255, 0.18);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      --green: #4caf50;
+      --green-2: #3f9643;
+      --red: #ff5b5b;
+      --dark: #1d1b2c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--violet); /* SAME AS CART */
+      color: var(--text);
+    }
+
+    header {
+      background: #ae2781;
+      color: white;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      opacity: 0.95;
+    }
+
+    nav {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 10px 12px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(8px);
+    }
+
+    #kebabBtn {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    nav a {
+      display: inline-block;
+      color: white;
+      margin: 6px 10px;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: 150ms ease;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    nav a:hover { border-color: var(--border); }
+    nav a.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--border);
+    }
+
+    .searchbar {
+      position: sticky;
+      top: 62px;
+      z-index: 4;
+      padding: 10px 16px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: transparent;
+    }
+
+    .searchbar-inner {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      box-shadow: var(--shadow);
+    }
+
+    .searchbar input {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      color: white;
+      outline: none;
+    }
+
+    .searchbar input::placeholder { color: rgba(255,255,255,0.7); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 980px) {
+      .layout {
+        grid-template-columns: 1.4fr 0.9fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--violet); /* SAME VIOLET AS CART */
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--violet); /* SAME VIOLET AS CART */
+    }
+
+    .card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--violet); /* fallback */
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      margin: 10px 0 2px;
+      font-size: 16px;
+    }
+
+    .price {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .qty {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      color: white;
+      outline: none;
+    }
+
+    .qty::placeholder { color: rgba(255,255,255,0.7); }
+
+    .btn {
+      background: var(--green);
+      color: white;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--green-2); }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
+    }
+
+    .btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ================= BILL (CART) ================= */
+    #bill {
+      background: var(--violet); /* SAME VIOLET */
+      color: white;
+    }
+
+    .bill-body {
+      padding: 14px;
+    }
+
+    .bill-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      color: white;
+      outline: none;
+    }
+
+    .cart-items {
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cart-item:last-child { border-bottom: none; }
+
+    .cart-item .name {
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .cart-item .meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .cart-item .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .mini {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      color: white;
+      outline: none;
+      width: 92px;
+    }
+
+    .remove {
+      color: var(--red);
+      cursor: pointer;
+      font-weight: 900;
+      border: 1px solid rgba(255, 91, 91, 0.35);
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 91, 91, 0.12);
+      user-select: none;
+    }
+
+    .totals {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .total-amount {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .bill-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* ============== Drawer (kebab menu) ============== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 20;
+    }
+
+    .overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(420px, 92vw);
+      background: var(--violet);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transform: translateX(102%);
+      transition: transform 180ms ease;
+      z-index: 21;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0%); }
+
+    .drawer-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-header h3 { margin: 0; font-size: 16px; }
+
+    .drawer-close {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .drawer-body {
+      padding: 12px 14px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .section-title {
+      margin: 6px 0 10px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat .label { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .stat .value { margin-top: 6px; font-size: 18px; font-weight: 900; }
+
+    .list {
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .list-row:last-child { border-bottom: none; }
+
+    .danger {
+      background: rgba(255, 91, 91, 0.12);
+      border: 1px solid rgba(255, 91, 91, 0.35);
+      color: white;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .drawer .field { margin-bottom: 10px; }
+    .drawer select {
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      color: white;
+      outline: none;
+    }
+
+    /* Print */
+    @media print {
+      nav, .searchbar, .products-panel, .note, .bill-actions, #kebabBtn, .drawer, .overlay { display: none !important; }
+      body { background: white !important; color: black !important; }
+      #bill { background: white !important; color: black !important; }
+      .panel, .card { box-shadow: none !important; }
+      .field input, .mini { border: 1px solid #bbb !important; background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Deen Fresh Mart</h1>
+    <p>Pay Here, Smile More!</p>
+  </header>
+
+  <nav>
+    <a href="#" class="active" data-category="all">Home</a>
+    <a href="#" data-category="grains">Grains</a>
+    <a href="#" data-category="vegetables">Vegetables</a>
+    <a href="#" data-category="fruits">Fruits</a>
+    <button id="kebabBtn" type="button" aria-label="Menu" title="Menu">⋮</button>
+  </nav>
+
+  <div class="searchbar">
+    <div class="searchbar-inner">
+      <input id="searchInput" placeholder="Search product name..." />
+      <button class="btn secondary" id="clearSearchBtn" type="button">Clear</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu">
+    <div class="drawer-header">
+      <h3>Menu</h3>
+      <button class="drawer-close" id="drawerCloseBtn" type="button">Close</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="tab active" type="button" data-tab="reports">Report Data</button>
+      <button class="tab" type="button" data-tab="customers">Customers Data</button>
+      <button class="tab" type="button" data-tab="manage">Manage Products</button>
+    </div>
+    <div class="drawer-body">
+      <div id="tab-reports"></div>
+      <div id="tab-customers" style="display:none;"></div>
+      <div id="tab-manage" style="display:none;"></div>
+    </div>
+  </aside>
+
+  <main class="layout">
+    <section class="panel products-panel" aria-label="Products">
+      <div class="panel-header">
+        <h2 id="category-title">All Items</h2>
+        <div class="subtle" id="category-subtitle">Select a category from the top bar</div>
+      </div>
+
+      <!-- ================= GRAINS ================= -->
+      <h2 style="text-align:center; margin: 14px 0 0;" data-cat-title="grains">Grains</h2>
+      <section class="products" id="products-grains" data-category="grains"></section>
+
+      <!-- ================= VEGETABLES ================= -->
+      <h2 style="text-align:center; margin: 14px 0 0;" data-cat-title="vegetables">Vegetables</h2>
+      <section class="products" id="products-vegetables" data-category="vegetables"></section>
+
+      <!-- ================= FRUITS ================= -->
+      <h2 style="text-align:center; margin: 14px 0 0;" data-cat-title="fruits">Fruits</h2>
+      <section class="products" id="products-fruits" data-category="fruits"></section>
+    </section>
+
+    <aside class="panel" id="bill" aria-label="Bill">
+      <div class="panel-header">
+        <h2>Bill</h2>
+        <div class="subtle" id="bill-date"></div>
+      </div>
+
+      <div class="bill-body">
+        <div class="bill-grid">
+          <div class="field">
+            <label for="customerName">Customer name (optional)</label>
+            <input id="customerName" placeholder="Enter customer name" />
+          </div>
+          <div class="field">
+            <label for="customerPhone">Customer phone number</label>
+            <input id="customerPhone" placeholder="Enter phone number" inputmode="numeric" />
+          </div>
+        </div>
+
+        <div class="cart-items">
+          <div id="cart-items"></div>
+        </div>
+
+        <div class="totals">
+          <div>
+            <div class="subtle">Grand Total</div>
+            <div class="total-amount">₹<span id="cart-total">0</span></div>
+          </div>
+        </div>
+
+        <div class="bill-actions">
+          <button class="btn" id="checkoutBtn" type="button">Checkout (Save Bill)</button>
+          <button class="btn" id="printBtn" type="button">Print Bill</button>
+          <button class="btn secondary" id="clearBtn" type="button">Clear</button>
+        </div>
+
+        <p class="note">
+          Quantity supports: <b>1/4</b>, <b>1/2</b>, <b>1/3</b>, <b>1</b>, <b>2</b>, etc. Example: type <b>1/2</b> for 0.5 kg.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const VIOLET = "#564ea3";
+    // Image base path:
+    // - Frontend (this folder): "images/"
+    // - Backend static hosting: "/images/" (if your backend serves images at /images)
+    const IMAGE_BASE = "images/";
+
+    const STORAGE_KEYS = {
+      catalog: "deen_catalog_v1",
+      sales: "deen_sales_v1"
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function defaultCatalog() {
+      // Local images only (no website images). Place files inside /images/.
+      const img = (images) => `images/${images}.jpg`;
+      return {
+        grains: [
+          { name: "Wheat", pricePerKg: 40, image: img("Wheat") },
+          { name: "Rice", pricePerKg: 50, image: img("Rice") },
+          { name: "Maize", pricePerKg: 35, image: img("Maize") },
+          { name: "Barley", pricePerKg: 45, image: img("Barley") },
+          { name: "Millet", pricePerKg: 60, image: img("Millet") },
+          { name: "Oats", pricePerKg: 70, image: img("Oats") },
+          { name: "Sorghum", pricePerKg: 55, image: img("Sorghum") },
+          { name: "Rye", pricePerKg: 65, image: img("Rye") },
+          { name: "Quinoa", pricePerKg: 120, image: img("Quinoa") },
+          { name: "Bajra", pricePerKg: 50, image: img("Bajra") },
+          { name: "Ragi", pricePerKg: 55, image: img("Ragi") },
+          { name: "Chickpea", pricePerKg: 80, image: img("Chickpea") },
+          { name: "Lentil", pricePerKg: 90, image: img("Lentil") },
+          { name: "Black Gram", pricePerKg: 95, image: img("Black Gram") },
+          { name: "Green Gram", pricePerKg: 85, image: img("Green Gram") }
+        ],
+        vegetables: [
+          { name: "Tomato", pricePerKg: 30, image: img("Tomato") },
+          { name: "Potato", pricePerKg: 25, image: img("Potato") },
+          { name: "Onion", pricePerKg: 28, image: img("Onion") },
+          { name: "Carrot", pricePerKg: 35, image: img("Carrot") },
+          { name: "Cabbage", pricePerKg: 20, image: img("Cabbage") },
+          { name: "Cauliflower", pricePerKg: 30, image: img("Cauliflower") },
+          { name: "Brinjal", pricePerKg: 40, image: img("Brinjal") },
+          { name: "Beans", pricePerKg: 45, image: img("Beans") },
+          { name: "Peas", pricePerKg: 50, image: img("Peas") },
+          { name: "Spinach", pricePerKg: 15, image: img("Spinach") },
+          { name: "Broccoli", pricePerKg: 70, image: img("Broccoli") },
+          { name: "Cucumber", pricePerKg: 20, image: img("Cucumber") },
+          { name: "Pumpkin", pricePerKg: 18, image: img("Pumpkin") },
+          { name: "Radish", pricePerKg: 22, image: img("Radish") },
+          { name: "Capsicum", pricePerKg: 60, image: img("Capsicum") }
+        ],
+        fruits: [
+          { name: "Apple", pricePerKg: 120, image: img("Apple") },
+          { name: "Banana", pricePerKg: 40, image: img("Banana") },
+          { name: "Mango", pricePerKg: 80, image: img("Mango") },
+          { name: "Orange", pricePerKg: 60, image: img("Orange") },
+          { name: "Grapes", pricePerKg: 90, image: img("Grapes") },
+          { name: "Papaya", pricePerKg: 30, image: img("Papaya") },
+          { name: "Pineapple", pricePerKg: 50, image: img("Pineapple") },
+          { name: "Guava", pricePerKg: 45, image: img("Guava") },
+          { name: "Watermelon", pricePerKg: 20, image: img("Watermelon") },
+          { name: "Muskmelon", pricePerKg: 30, image: img("Muskmelon") },
+          { name: "Pear", pricePerKg: 70, image: img("Pear") },
+          { name: "Strawberry", pricePerKg: 150, image: img("Strawberry") },
+          { name: "Kiwi", pricePerKg: 180, image: img("Kiwi") },
+          { name: "Pomegranate", pricePerKg: 110, image: img("Pomegranate") },
+          { name: "Cherry", pricePerKg: 200, image: img("Cherry") }
+        ]
+      };
+    }
+
+    function toSlug(name) {
+      return String(name ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "")
+        .trim();
+    }
+
+    function isRemoteImage(path) {
+      return /^https?:\/\//i.test(String(path ?? "").trim());
+    }
+
+    function normalizeLocalImagePath(path, fallbackName) {
+      const raw = String(path ?? "").trim();
+      const cleaned = raw.replaceAll("\\", "/");
+
+      if (!cleaned || isRemoteImage(cleaned)) {
+        return `${IMAGE_BASE}${toSlug(fallbackName)}.jpg`;
+      }
+
+      // If user types only "wheat.jpg", auto prefix IMAGE_BASE
+      const hasSlash = cleaned.includes("/");
+      if (!hasSlash) return `${IMAGE_BASE}${cleaned}`;
+
+      return cleaned;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("File read failed"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadCatalog() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.catalog);
+        if (!raw) return defaultCatalog();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return defaultCatalog();
+        // migrate older catalogs: remove remote images, ensure name/price/image exist
+        const migrated = deepClone(parsed);
+        for (const cat of ["grains", "vegetables", "fruits"]) {
+          if (!Array.isArray(migrated[cat])) migrated[cat] = [];
+          migrated[cat] = migrated[cat].map((p) => {
+            const name = String(p?.name ?? "").trim() || "Item";
+            const pricePerKg = Number(p?.pricePerKg);
+            let image = String(p?.image ?? "").trim();
+            if (!image || isRemoteImage(image)) image = `${IMAGE_BASE}${toSlug(name)}.jpg`;
+            return {
+              name,
+              pricePerKg: Number.isFinite(pricePerKg) && pricePerKg > 0 ? pricePerKg : 1,
+              image: image.replaceAll("\\", "/")
+            };
+          });
+        }
+        return migrated;
+      } catch {
+        return defaultCatalog();
+      }
+    }
+
+    function saveCatalog(c) {
+      localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(c));
+    }
+
+    function loadSales() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.sales);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSales(sales) {
+      localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
+    }
+
+    let catalog = loadCatalog();
+    let sales = loadSales();
+
+    // cart item: { key, name, category, pricePerKg, qtyKg }
+    let cart = [];
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    function formatINR(n) {
+      const v = Number(n) || 0;
+      return v.toFixed(2);
+    }
+
+    function approxFractionLabel(kg) {
+      const candidates = [
+        { v: 0.25, label: "1/4" },
+        { v: 1 / 3, label: "1/3" },
+        { v: 0.5, label: "1/2" }
+      ];
+      for (const c of candidates) {
+        if (Math.abs(kg - c.v) < 0.0008) return c.label;
+      }
+      return null;
+    }
+
+    function formatKg(kg) {
+      const frac = approxFractionLabel(kg);
+      if (frac) return `${frac} kg`;
+      const rounded = Math.round(kg * 1000) / 1000;
+      return `${rounded} kg`;
+    }
+
+    function parseKg(input) {
+      const raw = String(input ?? "").trim();
+      if (!raw) return null;
+
+      // supports "1/2", " 1 / 3 ", etc.
+      if (raw.includes("/")) {
+        const parts = raw.split("/").map(s => s.trim());
+        if (parts.length !== 2) return null;
+        const a = Number(parts[0]);
+        const b = Number(parts[1]);
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) return null;
+        const v = a / b;
+        if (!Number.isFinite(v) || v <= 0) return null;
+        return v;
+      }
+
+      // supports decimals and integers: "0.75", "2"
+      const v = Number(raw);
+      if (!Number.isFinite(v) || v <= 0) return null;
+      return v;
+    }
+
+    function placeholderDataUrl(label) {
+      const safe = String(label).replace(/[<>&"]/g, "");
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360">` +
+        `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="${VIOLET}"/><stop offset="1" stop-color="#6a63c4"/>` +
+        `</linearGradient></defs>` +
+        `<rect width="100%" height="100%" fill="url(#g)"/>` +
+        `<text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" ` +
+        `font-family="Arial" font-size="34" font-weight="800" fill="white">${safe}</text>` +
+        `</svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function allProducts() {
+      return [
+        ...catalog.grains.map(p => ({ ...p, category: "grains" })),
+        ...catalog.vegetables.map(p => ({ ...p, category: "vegetables" })),
+        ...catalog.fruits.map(p => ({ ...p, category: "fruits" }))
+      ];
+    }
+
+    function productsForCategory(cat) {
+      if (cat === "grains") return catalog.grains.map(p => ({ ...p, category: "grains" }));
+      if (cat === "vegetables") return catalog.vegetables.map(p => ({ ...p, category: "vegetables" }));
+      if (cat === "fruits") return catalog.fruits.map(p => ({ ...p, category: "fruits" }));
+      return allProducts();
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll("nav a").forEach(a => {
+        a.classList.toggle("active", a.dataset.category === cat);
+      });
+
+      const title = document.getElementById("category-title");
+      const subtitle = document.getElementById("category-subtitle");
+      if (cat === "all") {
+        title.textContent = "All Items";
+        subtitle.textContent = "Select a category from the top bar";
+      } else if (cat === "grains") {
+        title.textContent = "Grains";
+        subtitle.textContent = `${catalog.grains.length} grain items`;
+      } else if (cat === "vegetables") {
+        title.textContent = "Vegetables";
+        subtitle.textContent = `${catalog.vegetables.length} vegetables items`;
+      } else if (cat === "fruits") {
+        title.textContent = "Fruits";
+        subtitle.textContent = `${catalog.fruits.length} fruit items`;
+      }
+
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const categories = [
+        { key: "grains", titleEl: document.querySelector('[data-cat-title="grains"]'), section: document.getElementById("products-grains") },
+        { key: "vegetables", titleEl: document.querySelector('[data-cat-title="vegetables"]'), section: document.getElementById("products-vegetables") },
+        { key: "fruits", titleEl: document.querySelector('[data-cat-title="fruits"]'), section: document.getElementById("products-fruits") }
+      ];
+
+      categories.forEach(({ key, titleEl, section }) => {
+        const visible = activeCategory === "all" || activeCategory === key;
+        if (titleEl) titleEl.style.display = visible ? "" : "none";
+        if (section) section.style.display = visible ? "" : "none";
+
+        const itemsRaw = productsForCategory(key);
+        const items = q ? itemsRaw.filter(p => String(p.name).toLowerCase().includes(q)) : itemsRaw;
+
+        if (!section) return;
+        section.innerHTML = items
+          .map((p) => {
+            const id = `qty-${key}-${toSlug(p.name)}`;
+            const imgFallback = placeholderDataUrl(p.name);
+            const rawImg = String(p.image ?? "").trim();
+            const imgUrl = normalizeLocalImagePath(rawImg, p.name);
+            return `
+              <div class="card">
+                <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null; this.src='${imgFallback}';" />
+                <h3>${escapeHtml(p.name)}</h3>
+                <p class="price">₹${escapeHtml(String(p.pricePerKg))}/kg</p>
+                <div class="row">
+                  <input class="qty" id="${id}" placeholder="kg: 1/4, 1/2, 1, 2..." value="1" />
+                  <button class="btn" type="button" onclick="addToCart('${escapeJs(p.name)}', ${p.pricePerKg}, '${escapeJs(key)}', '${escapeJs(id)}')">
+                    Add
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      });
+    }
+
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function addToCart(name, pricePerKg, category, qtyInputId) {
+      const input = document.getElementById(qtyInputId);
+      const qtyKg = parseKg(input ? input.value : "1");
+      if (!qtyKg) {
+        alert("Please enter quantity in kg like 1/4, 1/2, 1, 2...");
+        if (input) input.focus();
+        return;
+      }
+
+      const key = `${category}__${name}__${pricePerKg}`;
+      const existing = cart.find(i => i.key === key);
+      if (existing) {
+        existing.qtyKg += qtyKg;
+      } else {
+        cart.push({ key, name, category, pricePerKg, qtyKg });
+      }
+      renderCart();
+    }
+
+    function removeFromCart(key) {
+      cart = cart.filter(i => i.key !== key);
+      renderCart();
+    }
+
+    function updateQty(key, newValue) {
+      const qty = parseKg(newValue);
+      if (!qty) {
+        renderCart(); // revert display
+        return;
+      }
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      item.qtyKg = qty;
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartItemsDiv = document.getElementById("cart-items");
+      cartItemsDiv.innerHTML = "";
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartItemsDiv.innerHTML = `<div class="subtle">No items yet. Add products to generate bill.</div>`;
+        document.getElementById("cart-total").innerText = "0";
+        return;
+      }
+
+      cart.forEach((item) => {
+        const lineTotal = item.qtyKg * item.pricePerKg;
+        total += lineTotal;
+        const qtyLabel = formatKg(item.qtyKg);
+
+        cartItemsDiv.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <p class="name">${item.name}</p>
+              <p class="meta">${qtyLabel} × ₹${item.pricePerKg}/kg = <b>₹${formatINR(lineTotal)}</b></p>
+            </div>
+            <div class="actions">
+              <input class="mini" value="${approxFractionLabel(item.qtyKg) ?? (Math.round(item.qtyKg * 1000) / 1000)}"
+                     title="Edit kg (1/2, 1, 2...)"
+                     onblur="updateQty('${escapeJs(item.key)}', this.value)"
+                     onkeydown="if(event.key==='Enter'){ this.blur(); }" />
+              <span class="remove" onclick="removeFromCart('${escapeJs(item.key)}')">Remove</span>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("cart-total").innerText = formatINR(total);
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function makeId() {
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function normalizePhone(raw) {
+      return String(raw ?? "").replace(/\D/g, "").trim();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Cart is empty.");
+        return;
+      }
+
+      const customerName = String(document.getElementById("customerName").value ?? "").trim();
+      const phone = normalizePhone(document.getElementById("customerPhone").value);
+      if (!phone) {
+        alert("Please enter customer phone number to save bill.");
+        document.getElementById("customerPhone").focus();
+        return;
+      }
+
+      const items = cart.map(i => ({
+        name: i.name,
+        category: i.category,
+        qtyKg: Math.round(i.qtyKg * 1000) / 1000,
+        pricePerKg: i.pricePerKg,
+        lineTotal: Math.round(i.qtyKg * i.pricePerKg * 100) / 100
+      }));
+
+      const total = items.reduce((sum, x) => sum + x.lineTotal, 0);
+
+      const sale = {
+        id: makeId(),
+        ts: nowISO(),
+        customerName,
+        phone,
+        items,
+        total: Math.round(total * 100) / 100
+      };
+
+      sales.unshift(sale);
+      saveSales(sales);
+
+      cart = [];
+      renderCart();
+      renderReports();
+      renderCustomers();
+
+      alert("Bill saved.");
+    }
+
+    function startOfToday() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function startOfMonth() {
+      const d = new Date();
+      return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+    }
+
+    function startOfYear() {
+      const d = new Date();
+      return new Date(d.getFullYear(), 0, 1, 0, 0, 0, 0);
+    }
+
+    function daysAgo(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d;
+    }
+
+    function salesInRange(fromDate) {
+      const from = fromDate.getTime();
+      return sales.filter(s => {
+        const t = new Date(s.ts).getTime();
+        return Number.isFinite(t) && t >= from;
+      });
+    }
+
+    function aggregateSales(salesList) {
+      const out = {
+        bills: salesList.length,
+        revenue: 0,
+        lineItems: 0,
+        totalKg: 0,
+        byProduct: new Map() // name -> { kg, revenue, lines }
+      };
+
+      for (const sale of salesList) {
+        out.revenue += Number(sale.total) || 0;
+        const items = Array.isArray(sale.items) ? sale.items : [];
+        out.lineItems += items.length;
+        for (const it of items) {
+          const name = String(it.name ?? "Unknown");
+          const kg = Number(it.qtyKg) || 0;
+          const rev = Number(it.lineTotal) || 0;
+          out.totalKg += kg;
+          const prev = out.byProduct.get(name) || { kg: 0, revenue: 0, lines: 0 };
+          prev.kg += kg;
+          prev.revenue += rev;
+          prev.lines += 1;
+          out.byProduct.set(name, prev);
+        }
+      }
+
+      return out;
+    }
+
+    function renderReports() {
+      const el = document.getElementById("tab-reports");
+      const daily = aggregateSales(salesInRange(startOfToday()));
+      const weekly = aggregateSales(salesInRange(daysAgo(7)));
+      const monthly = aggregateSales(salesInRange(startOfMonth()));
+      const yearly = aggregateSales(salesInRange(startOfYear()));
+
+      function topList(agg) {
+        const rows = [...agg.byProduct.entries()]
+          .sort((a, b) => (b[1].revenue - a[1].revenue))
+          .slice(0, 8);
+        if (rows.length === 0) return `<div class="subtle">No sales yet.</div>`;
+        return rows.map(([name, v]) => `
+          <div class="list-row">
+            <div>
+              <div style="font-weight:900;">${escapeHtml(name)}</div>
+              <div class="subtle">${(Math.round(v.kg * 1000) / 1000)} kg • ${v.lines} lines</div>
+            </div>
+            <div style="font-weight:900;">₹${formatINR(v.revenue)}</div>
+          </div>
+        `).join("");
+      }
+
+      el.innerHTML = `
+        <div class="section-title">Sales Summary</div>
+        <div class="report-grid">
+          <div class="stat"><div class="label">Daily Revenue</div><div class="value">₹${formatINR(daily.revenue)}</div><div class="subtle">${daily.bills} bills • ${daily.lineItems} items</div></div>
+          <div class="stat"><div class="label">Weekly Revenue</div><div class="value">₹${formatINR(weekly.revenue)}</div><div class="subtle">${weekly.bills} bills • ${weekly.lineItems} items</div></div>
+          <div class="stat"><div class="label">Monthly Revenue</div><div class="value">₹${formatINR(monthly.revenue)}</div><div class="subtle">${monthly.bills} bills • ${monthly.lineItems} items</div></div>
+          <div class="stat"><div class="label">Yearly Revenue</div><div class="value">₹${formatINR(yearly.revenue)}</div><div class="subtle">${yearly.bills} bills • ${yearly.lineItems} items</div></div>
+        </div>
+
+        <div class="section-title" style="margin-top:12px;">Top Products (Monthly)</div>
+        <div class="list">
+          ${topList(monthly)}
+        </div>
+      `;
+    }
+
+    function groupCustomers() {
+      const map = new Map(); // phone -> { phone, name, bills, revenue, products: Map(name -> {kg, revenue}) }
+      for (const s of sales) {
+        const phone = String(s.phone ?? "").trim();
+        if (!phone) continue;
+        const name = String(s.customerName ?? "").trim();
+        const entry = map.get(phone) || { phone, name, bills: 0, revenue: 0, products: new Map() };
+        entry.bills += 1;
+        entry.revenue += Number(s.total) || 0;
+        if (!entry.name && name) entry.name = name;
+        const items = Array.isArray(s.items) ? s.items : [];
+        for (const it of items) {
+          const pname = String(it.name ?? "Unknown");
+          const p = entry.products.get(pname) || { kg: 0, revenue: 0 };
+          p.kg += Number(it.qtyKg) || 0;
+          p.revenue += Number(it.lineTotal) || 0;
+          entry.products.set(pname, p);
+        }
+        map.set(phone, entry);
+      }
+      return [...map.values()].sort((a, b) => b.revenue - a.revenue);
+    }
+
+    function renderCustomers(selectedPhone) {
+      const el = document.getElementById("tab-customers");
+      const customers = groupCustomers();
+      const chosen = selectedPhone || (customers[0]?.phone ?? "");
+      const active = customers.find(c => c.phone === chosen);
+
+      const left = customers.length
+        ? customers.map(c => `
+            <div class="list-row">
+              <button class="btn secondary" type="button" style="width:100%; text-align:left;"
+                      onclick="renderCustomers('${escapeJs(c.phone)}')">
+                ${escapeHtml(c.name ? `${c.name} (${c.phone})` : c.phone)}
+                <div class="subtle">₹${formatINR(c.revenue)} • ${c.bills} bills</div>
+              </button>
+            </div>
+          `).join("")
+        : `<div class="subtle">No customers yet. Save bills to see customer history.</div>`;
+
+      const products = active
+        ? [...active.products.entries()]
+            .sort((a, b) => b[1].revenue - a[1].revenue)
+            .map(([name, v]) => `
+              <div class="list-row">
+                <div>
+                  <div style="font-weight:900;">${escapeHtml(name)}</div>
+                  <div class="subtle">${(Math.round(v.kg * 1000) / 1000)} kg</div>
+                </div>
+                <div style="font-weight:900;">₹${formatINR(v.revenue)}</div>
+              </div>
+            `).join("")
+        : `<div class="subtle">Select a customer.</div>`;
+
+      el.innerHTML = `
+        <div class="section-title">Customers (by phone)</div>
+        <div class="list">${left}</div>
+
+        <div class="section-title" style="margin-top:12px;">Customer Products</div>
+        <div class="list">${products}</div>
+      `;
+    }
+
+    function renderManage() {
+      const el = document.getElementById("tab-manage");
+      const all = allProducts().sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+      const rows = all.map(p => `
+        <div class="list-row">
+          <div>
+            <div style="font-weight:900;">${escapeHtml(p.name)}</div>
+            <div class="subtle">${escapeHtml(p.category)} • ₹${escapeHtml(String(p.pricePerKg))}/kg</div>
+          </div>
+          <button class="danger" type="button" onclick="removeProduct('${escapeJs(p.category)}','${escapeJs(p.name)}')">Remove</button>
+        </div>
+      `).join("");
+
+      el.innerHTML = `
+        <div class="section-title">Add Product</div>
+        <div class="list">
+          <div class="field">
+            <label for="mName">Product name</label>
+            <input id="mName" placeholder="Eg: Sugar" />
+          </div>
+          <div class="field">
+            <label for="mCategory">Category</label>
+            <select id="mCategory">
+              <option value="grains">Grains</option>
+              <option value="vegetables">Vegetables</option>
+              <option value="fruits">Fruits</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mPrice">Price per kg (₹)</label>
+            <input id="mPrice" placeholder="Eg: 50" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="mImage">Image path (optional)</label>
+            <input id="mImage" placeholder="Eg: wheat.jpg OR images/wheat.jpg OR /images/wheat.jpg" />
+          </div>
+          <div class="field">
+            <label for="mImageFile">Choose image from computer (optional)</label>
+            <input id="mImageFile" type="file" accept="image/*" />
+          </div>
+          <button class="btn" id="mAddBtn" type="button">Add Product</button>
+          <button class="btn secondary" id="mResetBtn" type="button" style="margin-left:8px;">Reset Catalog</button>
+          <p class="note">
+            Tip: You can either type an image path or choose a file. Chosen files are saved in your browser (localStorage) as a data image.
+          </p>
+        </div>
+
+        <div class="section-title" style="margin-top:12px;">Remove Product</div>
+        <div class="list">${rows || `<div class="subtle">No products found.</div>`}</div>
+      `;
+
+      document.getElementById("mAddBtn").addEventListener("click", async () => {
+        const name = String(document.getElementById("mName").value ?? "").trim();
+        const category = String(document.getElementById("mCategory").value ?? "").trim();
+        const price = Number(String(document.getElementById("mPrice").value ?? "").trim());
+        const image = String(document.getElementById("mImage").value ?? "").trim();
+        const fileInput = document.getElementById("mImageFile");
+        const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+        if (!name) return alert("Enter product name.");
+        if (!["grains", "vegetables", "fruits"].includes(category)) return alert("Select category.");
+        if (!Number.isFinite(price) || price <= 0) return alert("Enter valid price per kg.");
+        if (image && isRemoteImage(image)) return alert("Please use local image path like images/wheat.jpg (no website links).");
+
+        let finalImage = "";
+        if (file) {
+          try {
+            finalImage = await readFileAsDataUrl(file);
+          } catch {
+            return alert("Could not read the selected image file.");
+          }
+        } else {
+          finalImage = normalizeLocalImagePath(image, name);
+        }
+
+        const list = catalog[category] || [];
+        const existing = list.find(p => String(p.name).toLowerCase() === name.toLowerCase());
+        if (existing) {
+          existing.pricePerKg = price;
+          existing.image = finalImage || existing.image || `${IMAGE_BASE}${toSlug(name)}.jpg`;
+        } else {
+          list.push({ name, pricePerKg: price, image: finalImage || `${IMAGE_BASE}${toSlug(name)}.jpg` });
+          catalog[category] = list;
+        }
+        saveCatalog(catalog);
+        renderProducts();
+        renderManage();
+      });
+
+      document.getElementById("mResetBtn").addEventListener("click", () => {
+        if (!confirm("Reset catalog back to default products?")) return;
+        catalog = defaultCatalog();
+        saveCatalog(catalog);
+        renderProducts();
+        renderManage();
+      });
+    }
+
+    function removeProduct(category, name) {
+      if (!confirm(`Remove ${name}?`)) return;
+      const list = catalog[category] || [];
+      catalog[category] = list.filter(p => String(p.name) !== String(name));
+      saveCatalog(catalog);
+      renderProducts();
+      renderManage();
+    }
+
+    function initNav() {
+      document.querySelectorAll("nav a").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          setCategory(a.dataset.category);
+        });
+      });
+    }
+
+    function initSearch() {
+      const input = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      input.addEventListener("input", () => {
+        searchQuery = input.value || "";
+        renderProducts();
+      });
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        searchQuery = "";
+        renderProducts();
+        input.focus();
+      });
+    }
+
+    function initDrawer() {
+      const overlay = document.getElementById("overlay");
+      const drawer = document.getElementById("drawer");
+      const openBtn = document.getElementById("kebabBtn");
+      const closeBtn = document.getElementById("drawerCloseBtn");
+
+      function open() {
+        overlay.classList.add("open");
+        drawer.classList.add("open");
+        renderReports();
+        renderCustomers();
+        renderManage();
+      }
+      function close() {
+        overlay.classList.remove("open");
+        drawer.classList.remove("open");
+      }
+
+      openBtn.addEventListener("click", open);
+      closeBtn.addEventListener("click", close);
+      overlay.addEventListener("click", close);
+
+      drawer.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          drawer.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+          const tab = btn.dataset.tab;
+          document.getElementById("tab-reports").style.display = tab === "reports" ? "" : "none";
+          document.getElementById("tab-customers").style.display = tab === "customers" ? "" : "none";
+          document.getElementById("tab-manage").style.display = tab === "manage" ? "" : "none";
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+    }
+
+    function initBillActions() {
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("checkoutBtn").addEventListener("click", checkout);
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        cart = [];
+        renderCart();
+      });
+    }
+
+    function initDate() {
+      const d = new Date();
+      document.getElementById("bill-date").textContent = d.toLocaleString();
+    }
+
+    initNav();
+    initSearch();
+    initDrawer();
+    initBillActions();
+    initDate();
+    setCategory("all");
+    renderCart();
+  </script>
+</body>
+</html>
